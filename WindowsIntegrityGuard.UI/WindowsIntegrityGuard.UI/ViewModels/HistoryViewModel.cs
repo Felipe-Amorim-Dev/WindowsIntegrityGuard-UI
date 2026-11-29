@@ -14,6 +14,7 @@ namespace WindowsIntegrityGuard.UI.ViewModels
     {
         private readonly IIpcClient _ipcClient;
         private string _statusMessage = "Carregando histórico...";
+        private readonly JsonSerializerOptions _jsonOptions = new(JsonSerializerDefaults.Web);
 
         public ObservableCollection<HistoryItemViewModel> Items { get; } = [];
 
@@ -43,7 +44,7 @@ namespace WindowsIntegrityGuard.UI.ViewModels
 
             try
             {
-                history = response.Data.Value.Deserialize<List<ScanHistoryEntry>>();
+                history = response.Data.Value.Deserialize<List<ScanHistoryEntry>>(_jsonOptions);
             }
             catch (JsonException)
             {

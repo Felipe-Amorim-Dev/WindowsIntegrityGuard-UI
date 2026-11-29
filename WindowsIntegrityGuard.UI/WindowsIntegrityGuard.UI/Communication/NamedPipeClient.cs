@@ -23,7 +23,12 @@ namespace WindowsIntegrityGuard.UI.Communication
             using var pipe = new NamedPipeClientStream(".", PipeName, PipeDirection.InOut, PipeOptions.Asynchronous);
 
             using var timeoutSource = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
-            timeoutSource.CancelAfter(TimeSpan.FromSeconds(3));
+            
+            #if DEBUG
+                timeoutSource.CancelAfter(TimeSpan.FromMinutes(5));
+            #else
+                timeoutSource.CancelAfter(TimeSpan.FromSeconds(3));
+            #endif
 
             try
             {

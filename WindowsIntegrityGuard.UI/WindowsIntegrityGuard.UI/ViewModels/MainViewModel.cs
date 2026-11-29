@@ -15,6 +15,7 @@ namespace WindowsIntegrityGuard.UI.ViewModels
     {
         private readonly IIpcClient _ipcClient;
         private readonly CancellationTokenSource _monitoringCancellationTokenSource = new();
+        private readonly JsonSerializerOptions _jsonOptions = new(JsonSerializerDefaults.Web);
         private bool _monitoringStarted;
         private object _currentViewModel;
         private readonly INotificationService _notificationService;
@@ -130,7 +131,7 @@ namespace WindowsIntegrityGuard.UI.ViewModels
 
             try
             {
-                snapshot = response.Data.Value.Deserialize<DashboardSnapshot>();
+                snapshot = response.Data.Value.Deserialize<DashboardSnapshot>(_jsonOptions);
             }
             catch (JsonException)
             {
