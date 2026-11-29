@@ -163,6 +163,7 @@ namespace WindowsIntegrityGuard.UI.ViewModels
             Dashboard.ProblemsFound = snapshot.ProblemsFound;
             Dashboard.ProblemsRepaired = snapshot.ProblemsRepaired;
             Dashboard.LastScanDuration = snapshot.LastScanDuration?.ToString(@"hh\:mm\:ss") ?? "--";
+            Dashboard.LastScanMessage = string.IsNullOrWhiteSpace(snapshot.LastScanMessage) ? "Nenhum problema detalhado foi informado pela última verificação." : snapshot.LastScanMessage;
 
             Dashboard.ApplyVisualState(snapshot.ServiceStatus, snapshot.IntegrityStatus, true);
 

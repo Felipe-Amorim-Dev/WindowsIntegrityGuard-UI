@@ -17,5 +17,6 @@ namespace WindowsIntegrityGuard.UI.Models.Ipc
         public int? ProblemsFound { get; init; }
         public int? ProblemsRepaired { get; init; }
         public TimeSpan? LastScanDuration { get; init; }
+        public string LastScanMessage { get; init; } = string.Empty;
     }
 }

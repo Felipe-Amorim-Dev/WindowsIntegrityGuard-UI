@@ -36,6 +36,7 @@ namespace WindowsIntegrityGuard.UI.ViewModels
         private string _scanTitle = "Preparando verificação";
         private string _scanStatusText = "O Windows Integrity Guard está preparando a análise.";
         private string _scanDetailText = "Inicializando componentes de verificação...";
+        private string _lastScanMessage = "Nenhum resultado disponível.";
 
         public DashboardViewModel(IIpcClient ipcClient)
         {
@@ -94,6 +95,7 @@ namespace WindowsIntegrityGuard.UI.ViewModels
         public string ScanTitle { get => _scanTitle; set => SetProperty(ref _scanTitle, value); }
         public string ScanStatusText { get => _scanStatusText; set => SetProperty(ref _scanStatusText, value); }
         public string ScanDetailText { get => _scanDetailText; set => SetProperty(ref _scanDetailText, value); }
+        public string LastScanMessage { get => _lastScanMessage; set => SetProperty(ref _lastScanMessage, value); }
 
         public ICommand StartScanCommand { get; }
         public ICommand ReconnectCommand { get; }
