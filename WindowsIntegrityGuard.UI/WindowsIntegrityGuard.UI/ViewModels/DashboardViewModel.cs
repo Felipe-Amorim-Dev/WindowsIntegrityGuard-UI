@@ -59,7 +59,7 @@ namespace WindowsIntegrityGuard.UI.ViewModels
             {
                 if (SetProperty(ref _currentOperation, value))
                 {
-                    UpdateScanningPresentation();
+                    UpdateOperationPresentation();
                     RaiseStartScanCanExecuteChanged();
                 }
             }
@@ -71,7 +71,7 @@ namespace WindowsIntegrityGuard.UI.ViewModels
             {
                 if (SetProperty(ref _scanProgress, value))
                 {
-                    UpdateScanningPresentation();
+                    UpdateOperationPresentation();
                 }
             }
         }
@@ -90,9 +90,9 @@ namespace WindowsIntegrityGuard.UI.ViewModels
         public string ServiceBadgeForeground { get => _serviceBadgeForeground; set => SetProperty(ref _serviceBadgeForeground, value); }
         public string PrimaryActionText { get => _primaryActionText; set => SetProperty(ref _primaryActionText, value); }
         public string ReconnectText { get => _reconnectText; set => SetProperty(ref _reconnectText, value); }
-        public bool ServiceAvailable { get => _serviceAvailable; set { if (SetProperty(ref _serviceAvailable, value)) { OnPropertyChanged(nameof(ServiceUnavailable)); RaiseStartScanCanExecuteChanged(); } } }
+        public bool ServiceAvailable { get => _serviceAvailable; set { if (SetProperty(ref _serviceAvailable, value)) { OnPropertyChanged(nameof(ServiceUnavailable)); RaiseStartScanCanExecuteChanged(); RaiseRepairCanExecuteChanged(); } } }
         public bool ServiceUnavailable => !ServiceAvailable;
-        public bool IsScanning { get => _isScanning; set { if (SetProperty(ref _isScanning, value)) { RaiseStartScanCanExecuteChanged(); } } }
+        public bool IsScanning { get => _isScanning; set { if (SetProperty(ref _isScanning, value)) { RaiseStartScanCanExecuteChanged(); RaiseRepairCanExecuteChanged(); } } }
         public bool IsReconnecting { get => _isReconnecting; set => SetProperty(ref _isReconnecting, value); }
         public string ScanStepLabel { get => _scanStepLabel; set => SetProperty(ref _scanStepLabel, value); }
         public string ScanTitle { get => _scanTitle; set => SetProperty(ref _scanTitle, value); }
@@ -107,6 +107,7 @@ namespace WindowsIntegrityGuard.UI.ViewModels
             {
                 if (SetProperty(ref _isRepairing, value))
                 {
+                    UpdateOperationPresentation();
                     RaiseStartScanCanExecuteChanged();
                     RaiseRepairCanExecuteChanged();
                 }
@@ -116,7 +117,13 @@ namespace WindowsIntegrityGuard.UI.ViewModels
         public bool RepairActionVisible
         {
             get => _repairActionVisible;
-            set => SetProperty(ref _repairActionVisible, value);
+            set
+            {
+                if (SetProperty(ref _repairActionVisible, value))
+                {
+                    RaiseRepairCanExecuteChanged();
+                }
+            }
         }
 
         public ICommand StartScanCommand { get; }
@@ -300,8 +307,14 @@ namespace WindowsIntegrityGuard.UI.ViewModels
             }
         }
 
-        private void UpdateScanningPresentation()
+        private void UpdateOperationPresentation()
         {
+            if (IsRepairing)
+            {
+                UpdateRepairPresentation();
+                return;
+            }
+
             double progress = ScanProgress ?? 0;
 
             if (progress < 15)
@@ -371,6 +384,70 @@ namespace WindowsIntegrityGuard.UI.ViewModels
             {
                 command.RaiseCanExecuteChanged();
             }
+        }
+
+        private void UpdateRepairPresentation()
+        {
+            double progress = ScanProgress ?? 0;
+
+            if (progress < 15)
+            {
+                ScanStepLabel = "PREPARANDO REPARAÇÃO";
+                ScanTitle = "Preparando correção";
+                ScanStatusText = "Preparando os componentes necessários para corrigir os problemas encontrados.";
+                ScanDetailText = string.IsNullOrWhiteSpace(CurrentOperation) ? "Inicializando reparação..." : CurrentOperation;
+                return;
+            }
+
+            if (progress < 35)
+            {
+                ScanStepLabel = "ETAPA 1 DE 5 · SFC";
+                ScanTitle = "Reparando arquivos do sistema";
+                ScanStatusText = "O Windows está tentando corrigir arquivos protegidos que apresentam problemas de integridade.";
+                ScanDetailText = string.IsNullOrWhiteSpace(CurrentOperation) ? "Executando SFC..." : CurrentOperation;
+                return;
+            }
+
+            if (progress < 50)
+            {
+                ScanStepLabel = "ETAPA 2 DE 5 · VALIDAÇÃO";
+                ScanTitle = "Validando reparação";
+                ScanStatusText = "Verificando se a primeira tentativa de reparação corrigiu os problemas encontrados.";
+                ScanDetailText = string.IsNullOrWhiteSpace(CurrentOperation) ? "Validando integridade..." : CurrentOperation;
+                return;
+            }
+
+            if (progress < 70)
+            {
+                ScanStepLabel = "ETAPA 3 DE 5 · DISM";
+                ScanTitle = "Reparando componentes do Windows";
+                ScanStatusText = "O Component Store do Windows está sendo restaurado com o DISM.";
+                ScanDetailText = string.IsNullOrWhiteSpace(CurrentOperation) ? "Executando DISM RestoreHealth..." : CurrentOperation;
+                return;
+            }
+
+            if (progress < 85)
+            {
+                ScanStepLabel = "ETAPA 4 DE 5 · SFC";
+                ScanTitle = "Reparando arquivos novamente";
+                ScanStatusText = "Executando uma nova reparação dos arquivos protegidos após a recuperação do Component Store.";
+                ScanDetailText = string.IsNullOrWhiteSpace(CurrentOperation) ? "Executando segunda passagem do SFC..." : CurrentOperation;
+                return;
+            }
+
+            if (progress < 95)
+            {
+                ScanStepLabel = "ETAPA 5 DE 5 · VALIDAÇÃO FINAL";
+                ScanTitle = "Validando integridade";
+                ScanStatusText = "Confirmando se os problemas de integridade foram corrigidos.";
+                ScanDetailText = string.IsNullOrWhiteSpace(CurrentOperation) ? "Executando validação final..." : CurrentOperation;
+                return;
+            }
+
+            ScanStepLabel = "FINALIZANDO REPARAÇÃO";
+            ScanTitle = "Finalizando correção";
+            ScanStatusText = "Consolidando o resultado da reparação.";
+            ScanDetailText = string.IsNullOrWhiteSpace(CurrentOperation) ? "Finalizando..." : CurrentOperation;
         }
 
         #endregion

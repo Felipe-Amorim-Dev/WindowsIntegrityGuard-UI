@@ -173,6 +173,42 @@
 
                                 </DataTrigger>
 
+                                <DataTrigger Binding="{Binding IsRepairing}"
+                                             Value="True">
+
+                                    <Setter Property="BorderBrush"
+                                            Value="#35D5C4"/>
+
+                                    <Setter Property="Background">
+
+                                        <Setter.Value>
+
+                                            <LinearGradientBrush StartPoint="0,0.5"
+                                                                 EndPoint="1,0.5">
+
+                                                <GradientStop Color="#153835"
+                                                              Offset="0"/>
+
+                                                <GradientStop Color="#183B3D"
+                                                              Offset="0.20"/>
+
+                                                <GradientStop Color="#1D303E"
+                                                              Offset="0.50"/>
+
+                                                <GradientStop Color="#162B45"
+                                                              Offset="0.78"/>
+
+                                                <GradientStop Color="#12264B"
+                                                              Offset="1"/>
+
+                                            </LinearGradientBrush>
+
+                                        </Setter.Value>
+
+                                    </Setter>
+
+                                </DataTrigger>
+
                             </Style.Triggers>
 
                         </Style>
@@ -197,6 +233,14 @@
                                     <Style.Triggers>
 
                                         <DataTrigger Binding="{Binding IsScanning}"
+                                                     Value="True">
+
+                                            <Setter Property="Visibility"
+                                                    Value="Collapsed"/>
+
+                                        </DataTrigger>
+
+                                        <DataTrigger Binding="{Binding IsRepairing}"
                                                      Value="True">
 
                                             <Setter Property="Visibility"
@@ -584,6 +628,14 @@
                                     <Style.Triggers>
 
                                         <DataTrigger Binding="{Binding IsScanning}"
+                                                     Value="True">
+
+                                            <Setter Property="Visibility"
+                                                    Value="Visible"/>
+
+                                        </DataTrigger>
+
+                                        <DataTrigger Binding="{Binding IsRepairing}"
                                                      Value="True">
 
                                             <Setter Property="Visibility"
