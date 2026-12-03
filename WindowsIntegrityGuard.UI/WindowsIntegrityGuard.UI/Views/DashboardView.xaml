@@ -355,6 +355,52 @@
                                 <StackPanel Orientation="Horizontal"
                                             Margin="0,20,0,0">
 
+                                    <!-- CORRIGIR PROBLEMAS -->
+
+                                    <Button Command="{Binding RepairCommand}"
+                                            Margin="0,0,12,0">
+
+                                        <Button.Style>
+
+                                            <Style TargetType="Button"
+                                                   BasedOn="{StaticResource PrimaryActionButtonStyle}">
+
+                                                <Setter Property="Visibility"
+                                                        Value="Collapsed"/>
+
+                                                <Style.Triggers>
+
+                                                    <DataTrigger Binding="{Binding RepairActionVisible}"
+                                                                 Value="True">
+
+                                                        <Setter Property="Visibility"
+                                                                Value="Visible"/>
+
+                                                    </DataTrigger>
+
+                                                </Style.Triggers>
+
+                                            </Style>
+
+                                        </Button.Style>
+
+                                        <StackPanel Orientation="Horizontal"
+                                                    HorizontalAlignment="Center"
+                                                    VerticalAlignment="Center">
+
+                                            <TextBlock Text="&#xE90F;"
+                                                       FontFamily="Segoe Fluent Icons"
+                                                       FontSize="17"
+                                                       Margin="0,0,10,0"
+                                                       VerticalAlignment="Center"/>
+
+                                            <TextBlock Text="Corrigir problemas"
+                                                       VerticalAlignment="Center"/>
+
+                                        </StackPanel>
+
+                                    </Button>
+
                                     <!-- VERIFICAR AGORA -->
 
                                     <Button Command="{Binding StartScanCommand}"
@@ -372,6 +418,14 @@
 
                                                     <DataTrigger Binding="{Binding ServiceAvailable}"
                                                                  Value="False">
+
+                                                        <Setter Property="Visibility"
+                                                                Value="Collapsed"/>
+
+                                                    </DataTrigger>
+
+                                                    <DataTrigger Binding="{Binding RepairActionVisible}"
+                                                                 Value="True">
 
                                                         <Setter Property="Visibility"
                                                                 Value="Collapsed"/>

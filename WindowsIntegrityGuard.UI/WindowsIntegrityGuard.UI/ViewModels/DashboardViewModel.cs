@@ -37,11 +37,14 @@ namespace WindowsIntegrityGuard.UI.ViewModels
         private string _scanStatusText = "O Windows Integrity Guard está preparando a análise.";
         private string _scanDetailText = "Inicializando componentes de verificação...";
         private string _lastScanMessage = "Nenhum resultado disponível.";
+        private bool _isRepairing;
+        private bool _repairActionVisible;
 
         public DashboardViewModel(IIpcClient ipcClient)
         {
             _ipcClient = ipcClient;
             StartScanCommand = new AsyncRelayCommand(StartScanAsync, CanStartScan);
+            RepairCommand = new AsyncRelayCommand(RepairAsync, CanRepair);
             ReconnectCommand = new AsyncRelayCommand(ReconnectAsync);
         }
 
@@ -97,13 +100,35 @@ namespace WindowsIntegrityGuard.UI.ViewModels
         public string ScanDetailText { get => _scanDetailText; set => SetProperty(ref _scanDetailText, value); }
         public string LastScanMessage { get => _lastScanMessage; set => SetProperty(ref _lastScanMessage, value); }
 
+        public bool IsRepairing
+        {
+            get => _isRepairing;
+            set
+            {
+                if (SetProperty(ref _isRepairing, value))
+                {
+                    RaiseStartScanCanExecuteChanged();
+                    RaiseRepairCanExecuteChanged();
+                }
+            }
+        }
+
+        public bool RepairActionVisible
+        {
+            get => _repairActionVisible;
+            set => SetProperty(ref _repairActionVisible, value);
+        }
+
         public ICommand StartScanCommand { get; }
+        public ICommand RepairCommand { get; }
         public ICommand ReconnectCommand { get; }
 
         public void ApplyVisualState(int serviceStatus, int integrityStatus, bool serviceAvailable)
         {
             ServiceAvailable = serviceAvailable;
-            IsScanning = serviceAvailable && integrityStatus == 1;
+            IsRepairing = serviceAvailable && serviceStatus == 2;
+            IsScanning = serviceAvailable && integrityStatus == 1 && !IsRepairing;
+            RepairActionVisible = serviceAvailable && serviceStatus == 3 && integrityStatus == 3;
 
             if (!serviceAvailable)
             {
@@ -124,6 +149,18 @@ namespace WindowsIntegrityGuard.UI.ViewModels
             ServiceBadgeBackground = "#102D2C";
             ServiceBadgeBorder = "#24504F";
             ServiceBadgeForeground = "#31D6C5";
+
+            if (IsRepairing)
+            {
+                HeroLabel = "REPARAÇÃO EM ANDAMENTO";
+                HeroTitle = "Corrigindo problemas de integridade";
+                HeroSubtitle = "O Windows Integrity Guard está reparando os componentes corrompidos e validará o sistema novamente.";
+                HeroIcon = "\uE90F";
+                HeroAccent = "#35D5C4";
+                HeroBackground = "#153835";
+                PrimaryActionText = "Reparação em andamento";
+                return;
+            }
 
             switch (integrityStatus)
             {
@@ -193,7 +230,7 @@ namespace WindowsIntegrityGuard.UI.ViewModels
 
         private bool CanStartScan()
         {
-            return ServiceAvailable && !IsScanning && CurrentOperation != "Reparação em andamento";
+            return ServiceAvailable && !IsScanning && !IsRepairing;
         }
 
         private async Task StartScanAsync()
@@ -298,6 +335,42 @@ namespace WindowsIntegrityGuard.UI.ViewModels
             ScanTitle = "Finalizando verificação";
             ScanStatusText = "Consolidando os resultados da análise de integridade.";
             ScanDetailText = string.IsNullOrWhiteSpace(CurrentOperation) ? "Classificando resultado..." : CurrentOperation;
+        }
+
+        private bool CanRepair()
+        {
+            return ServiceAvailable && !IsScanning && !IsRepairing && RepairActionVisible;
+        }
+
+        private async Task RepairAsync()
+        {
+            IpcResponse response = await _ipcClient.SendAsync("start-repair");
+
+            if (!response.Success)
+            {
+                IntegrityMessage = response.Message;
+                return;
+            }
+
+            IsRepairing = true;
+            RepairActionVisible = false;
+            ServiceStatus = "Reparando";
+            CurrentOperation = "Reparação em andamento";
+            IntegrityMessage = "A reparação foi autorizada e iniciada.";
+            HeroLabel = "REPARAÇÃO EM ANDAMENTO";
+            HeroTitle = "Corrigindo problemas de integridade";
+            HeroSubtitle = "O Windows Integrity Guard está reparando os componentes corrompidos e validará o sistema novamente.";
+            HeroIcon = "\uE90F";
+            HeroAccent = "#35D5C4";
+            HeroBackground = "#153835";
+        }
+
+        private void RaiseRepairCanExecuteChanged()
+        {
+            if (RepairCommand is AsyncRelayCommand command)
+            {
+                command.RaiseCanExecuteChanged();
+            }
         }
 
         #endregion
